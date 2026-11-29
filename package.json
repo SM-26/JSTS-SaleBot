@@ -44,7 +44,7 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "mongoose": "^9.12.2",
-    "node-telegram-bot-api": "2.4.0"
+    "node-telegram-bot-api": "2.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
