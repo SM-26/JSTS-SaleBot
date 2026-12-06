@@ -43,7 +43,7 @@
   "auditLevel": "low",
   "dependencies": {
     "dotenv": "^18.0.10",
-    "mongoose": "^9.13.1",
+    "mongoose": "^9.13.2",
     "node-telegram-bot-api": "2.5.0"
   },
   "devDependencies": {
