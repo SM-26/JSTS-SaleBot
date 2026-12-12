@@ -39,11 +39,18 @@ export function isDue(lastShownAt: Date | null, hours: number | null | undefined
     return !lastShownAt || now.getTime() - lastShownAt.getTime() >= hours * 3600_000;
 }
 
-// "18:1 (x): rest" -> the label bold and highlighted; other lines as they are.
+const MAX_LABEL = 40;
+
+// "18:1 (x): rest" -> the label bold and highlighted. A longer label with a parenthesis
+// ("Open Bolt (common in ... Inferno): rest") highlights only the words before it; the rest stays plain
+// (owner's pick; a bold run right after the highlight made Telegram Android drop the highlighted words).
 function answerLine(line: string): RichText {
     const i = line.indexOf(": ");
-    if (i <= 0 || i > 40) return line;
-    return [{ type: "marked", text: { type: "bold", text: line.slice(0, i + 1) } }, line.slice(i + 1)];
+    if (i <= 0) return line;
+    if (i <= MAX_LABEL) return [{ type: "marked", text: { type: "bold", text: line.slice(0, i + 1) } }, line.slice(i + 1)];
+    const p = line.indexOf(" (");
+    if (p <= 0 || p > MAX_LABEL || p > i) return line;
+    return [{ type: "marked", text: { type: "bold", text: line.slice(0, p) } }, line.slice(p)];
 }
 
 const RLM = "\u200F";

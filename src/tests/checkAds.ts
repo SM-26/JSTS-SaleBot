@@ -68,6 +68,11 @@ async function pure(): Promise<void> {
         assert.ok(json.includes('"style":"danger"') && json.includes('"url":"https://t.me/bot?start=faq"'), "red badge to the FAQ");
         assert.ok(blocks.some(b => b.type === "heading" && JSON.stringify(b).includes("Q?")), "question heading");
         assert.ok(json.includes('"type":"marked"'), "label highlighted");
+        const long = JSON.stringify(buildAdMessage({ question: "Q", answer: "Open Bolt (common in most HPA engines like PolarStar Jack): rest" }, "bot", "b", "f").blocks);
+        assert.ok(long.includes('{"type":"marked","text":{"type":"bold","text":"Open Bolt"}}," (common in most HPA engines like PolarStar Jack): rest"'),
+            "a long label highlights the words before its parenthesis, the rest plain");
+        const prose = JSON.stringify(buildAdMessage({ question: "Q", answer: "a long sentence that only later says something: like this" }, "bot", "b", "f").blocks);
+        assert.ok(!prose.includes('"marked"'), "a long label without a parenthesis is plain");
         assert.ok(json.includes('"hashtag":"טיפ"'), "hashtag footer");
         assert.strictEqual(msg.is_rtl, undefined, "no Hebrew: left-to-right");
         const he = buildAdMessage({ question: "מהו Joule Creep?", answer: "Joule Creep הוא מצב" }, "bot", "badge", " · footer");
