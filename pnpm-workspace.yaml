@@ -1,3 +1,4 @@
 overrides:
-  # GHSA-g3hv-75wg-m249: minimatch >=7.0.0 <11.0.1 (dev-only, via nodemon/eslint/typescript-eslint)
-  minimatch: ^11.0.4
+  # minimatch is dev-only (via nodemon/eslint/typescript-eslint). GHSA-g3hv-75wg-m249 (<11.0.1),
+  # then Dependabot #23 (quadratic wildcard compile, <=11.0.6) and #25 (escape(), <=11.0.7).
+  minimatch: ^11.0.8

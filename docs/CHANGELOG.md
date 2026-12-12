@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 
 ## Version History
+Unreleased - Dev tooling only, nothing changes in the bot.
+  - Dependencies:
+    - `minimatch` override raised to `^11.0.8` (dev only, through ESLint and nodemon): fixes Dependabot alerts 23 (slow wildcard patterns) and 25 (`escape()`).
 3.6.0 - Recurring tips.
   - Notes:
     - Rollback: `BOT_TAG=3.5.0`. The data changes are additive, so 3.5.0 runs on the same database and ignores them.
@@ -15,6 +18,10 @@ All notable changes to this project will be documented in this file.
     - **Rotation:** one tip every `adIntervalHours`, silent, outside `adQuietHours` (default `22:30-08:00`, Israel time), shuffled with no repeat before the round is used up. See [Rollout](Rollout.md#tips-adintervalhours).
     - **No tips into a silent topic:** a tip goes only to a topic where someone wrote since its last tip; otherwise it waits and the bot checks again an hour later.
     - **`pnpm run import-ads`** loads tips from a pasted Telegram copy.
+  - Dependencies:
+    - `node-telegram-bot-api` 2.4.0 → 2.5.0 (Bot API 10.5). Its breaking changes (`expandableBlockquote` blocks, bot-only fields removed from `User`) touch nothing this bot uses; `callback_query_mode` stays unset.
+    - `mongoose` 9.12.1 → 9.13.2.
+    - Dev only: `eslint` 10.16.0, `typescript-eslint` 8.74.0, `@types/node` 26.6.11, `globals` 17.15.0.
 3.5.0 - Buyer matching precision (measured on an offline replay of the group, 80 labelled wanted posts), and the fixes from the Hebrew walkthrough on the test bot.
   - Notes:
     - Rollback: `BOT_TAG=3.4.1`. Every data change below is additive, so 3.4.1 runs on the same database and ignores the new fields. Links added in 3.5.0 (`f_`, `myposts`, `draft_loc_meetup_`) then get a plain `/start` greeting or the stale-button answer.
