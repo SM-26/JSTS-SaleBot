@@ -7,11 +7,12 @@ All notable changes to this project will be documented in this file.
 Unreleased - Recurring tips.
   - Notes:
     - Off until an admin sets `adIntervalHours` (`config.json.example` ships `null`). Nothing reaches members before that.
-    - Data change (additive): a new `ads` collection (question, answer, topic, round flag). Rollback: the collection is ignored.
+    - Data change (additive): new collections `ads` (question, answer, topic, round flag) and `tip_activity` (last time a person wrote in each sales-group topic; written only while tips are on). Rollback: both are ignored.
     - New start payload `faq` (a tip's badge opens the FAQ menu), pinned next to `faq_1`. New callbacks `ad_t_`, `ad_s`, `ad_x`, `ad_d_`. Under an older version the badge gives the plain `/start` greeting.
   - Added:
     - **`/newTip` and `/listTips`** (moderators and up, in a private chat): add a tip in one paste, pick a topic from `adTopics`, preview, Save; list and delete. See [Commands](Commands.md).
     - **Rotation:** one tip every `adIntervalHours`, silent, outside `adQuietHours` (default `22:30-08:00`, Israel time), shuffled with no repeat before the round is used up. See [Rollout](Rollout.md#tips-adintervalhours).
+    - **No tips into a silent topic:** a tip goes only to a topic where someone wrote since its last tip; otherwise it waits and the bot checks again an hour later.
     - **`pnpm run import-ads`** loads tips from a pasted Telegram copy.
 3.5.0 - Buyer matching precision (measured on an offline replay of the group, 80 labelled wanted posts), and the fixes from the Hebrew walkthrough on the test bot.
   - Notes:

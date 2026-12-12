@@ -526,6 +526,9 @@ export class BotController {
             const msg = ctx.message;
             if (!msg) return next();
 
+            // 0. A person wrote in a sales-group topic: tips wait for that before the next one there (never blocks)
+            await this.ads.noteActivity(msg).catch((err: Error) => console.error("[ERROR - ads.noteActivity]", err.message));
+
             // 1. Handle Successful Payment
             if (msg.successful_payment) {
                 await this.paymentService.handleSuccessfulPayment(msg);

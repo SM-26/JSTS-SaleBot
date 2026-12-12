@@ -10,6 +10,7 @@ import Member from "../models/Member";
 import Listing from "../models/Listing";
 import ShadowLog from "../models/ShadowLog";
 import Ad from "../models/Ad";
+import TipActivity from "../models/TipActivity";
 import { TEST_CASES } from "./testCases";
 import { createHarness, idle, BOT_USERNAME } from "./harness";
 import { seedCapture } from "./fixtures";
@@ -623,6 +624,7 @@ async function run() {
             const sent = () => h.calls.filter((c) => c.method === "sendMessage");
             const toast = () => h.calls.find((c) => c.method === "answerCallbackQuery")?.params.text;
             await Ad.deleteMany({});
+            await TipActivity.deleteMany({});
             const adMod = userId + 900; // its own MOD: the /stats block above removes modId
             await User.create({ userId: String(adMod), firstName: "TipMod", authLevel: AuthLevel.MOD });
 
@@ -673,6 +675,20 @@ async function run() {
                 h.calls.length = 0;
                 await controller.ads.tick(new Date(open.getTime() + 60_000));
                 assert.ok(!h.calls.some((c) => c.method === "sendRichMessage"), "not due a minute later");
+
+                // nobody wrote in General since that tip: skip, and check again only an hour later
+                const at = (min: number) => new Date(open.getTime() + min * 60_000);
+                const tipped = () => h.calls.some((c) => c.method === "sendRichMessage");
+                h.calls.length = 0;
+                await controller.ads.tick(at(60));
+                assert.ok(!tipped(), "quiet topic: skipped");
+                await h.sendText("anyone selling a hop-up?", { userId, chatId: config.approvedGroupId, chatType: "supergroup" });
+                await idle();
+                h.calls.length = 0;
+                await controller.ads.tick(at(61));
+                assert.ok(!tipped(), "someone wrote, but the hour since the skip has not passed");
+                await controller.ads.tick(at(120));
+                assert.ok(tipped(), "an hour after the skip, with a message since the last tip: posted");
             } finally {
                 Object.assign(controller.config, saveConfig);
                 for (const k of ["adIntervalHours", "adQuietHours"] as const) if (!(k in saveConfig)) delete controller.config[k];

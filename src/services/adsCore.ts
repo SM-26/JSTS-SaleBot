@@ -46,16 +46,21 @@ function answerLine(line: string): RichText {
     return [{ type: "marked", text: { type: "bold", text: line.slice(0, i + 1) } }, line.slice(i + 1)];
 }
 
+const RLM = "\u200F";
+
 /**
  * The posted tip: red badge (opens the FAQ), question heading, answer quote, #טיפ footer.
- * A tip with any Hebrew is right-to-left as a whole: Telegram otherwise takes each paragraph's direction
- * from its first letter, so an answer opening with "Joule Creep" came out left-to-right.
+ * A tip with any Hebrew is right-to-left: Telegram takes each paragraph's direction from its first letter, so
+ * an answer opening with "Joule Creep" came out left-to-right. `is_rtl` fixes Desktop only; Android needs a
+ * right-to-left mark opening the heading and every paragraph (as the FAQ widget does).
  */
 export function buildAdMessage(ad: AdText, botUsername: string, badge: string, footer: string): InputRichMessage {
+    const rtl = /[\u0590-\u05FF]/.test(ad.question + ad.answer);
+    const lead = (t: RichText): RichText => rtl ? [RLM, t] : t;
     return new RichMessageBuilder()
         .buttons([{ text: badge, style: "danger", url: deepLink(botUsername, FAQ_PAYLOAD) }])
-        .heading(ad.question, 2)
-        .blockquote(b => ad.answer.split("\n").filter(l => l.trim()).forEach(l => b.paragraph(answerLine(l))))
-        .footer(["📌 ", { type: "hashtag", text: "#טיפ", hashtag: "טיפ" }, footer])
-        .build(/[\u0590-\u05FF]/.test(ad.question + ad.answer) ? { is_rtl: true } : undefined);
+        .heading(lead(ad.question), 2)
+        .blockquote(b => ad.answer.split("\n").filter(l => l.trim()).forEach(l => b.paragraph(lead(answerLine(l)))))
+        .footer(lead(["📌 ", { type: "hashtag", text: "#טיפ", hashtag: "טיפ" }, footer]))
+        .build(rtl ? { is_rtl: true } : undefined);
 }

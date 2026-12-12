@@ -8,12 +8,16 @@ import { buildAdMessage, isDue, isQuiet, parseAdText } from "./adsCore";
 import { localeService } from "./localeService";
 
 const FLOW_MAX_AGE_MS = 3600 * 1000;
+const QUIET_TOPIC_RETRY_MS = 3600 * 1000;
 const LIST_PAGE = 10;
 
 type Flow = NonNullable<UserSession["pendingAd"]>;
 
 /** Recurring tips: the /newTip wizard, /listTips and the sweeper tick that posts them. */
 export class AdsService {
+    // ponytail: in memory; a restart only brings the next "anyone wrote?" check forward
+    private skippedAt: number | null = null;
+
     constructor(private api: Api, private config: BotConfig, private botUsername: () => string) {}
 
     private async localeOf(userId: number): Promise<string> {
@@ -156,11 +160,34 @@ export class AdsService {
         }
     }
 
-    /** Sweeper: one silent tip when due and outside the quiet hours. */
+    /** A person's message in the sales group: that topic has been active (only recorded while tips are on). */
+    async noteActivity(msg: Message): Promise<void> {
+        if (msg.chat.id !== this.config.approvedGroupId || !msg.from || msg.from.is_bot) return;
+        if (!this.config.adIntervalHours || this.config.adIntervalHours <= 0) return;
+        const topic = msg.is_topic_message && msg.message_thread_id && msg.message_thread_id !== 1 ? msg.message_thread_id : null;
+        await adRepository.noteActivity(msg.chat.id, topic, new Date(msg.date * 1000));
+    }
+
+    /**
+     * Sweeper: one silent tip when due, outside the quiet hours, in a topic where a person wrote since its last
+     * tip (a topic that never had one always qualifies). No such topic: check again an hour later.
+     */
     async tick(now: Date): Promise<void> {
         if (isQuiet(now, this.config.adQuietHours)) return;
         if (!isDue(await adRepository.lastShownAt(), this.config.adIntervalHours, now)) return;
-        const ad = await adRepository.claimNext(now);
+        if (this.skippedAt !== null && now.getTime() - this.skippedAt < QUIET_TOPIC_RETRY_MS) return;
+        const active: (number | null)[] = [];
+        for (const topic of await adRepository.topicsInPlay()) {
+            const last = await adRepository.lastShownAt(topic);
+            const wrote = await adRepository.activityAt(this.config.approvedGroupId, topic);
+            if (!last || (wrote && wrote > last)) active.push(topic);
+        }
+        if (!active.length) {
+            this.skippedAt = now.getTime();
+            return;
+        }
+        this.skippedAt = null;
+        const ad = await adRepository.claimNext(now, active);
         if (!ad) return;
         try {
             await this.api.sendRichMessage({

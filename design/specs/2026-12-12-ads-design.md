@@ -51,6 +51,8 @@ visible without anyone retyping them. Tips, not paid ads.
 **Scheduler**
 - A `sweeper` job runs every minute, so `0.25` hours and the end of the quiet hours land on time.
 - Nothing happens inside the quiet hours.
+- (Added after review) A tip goes only to a topic where a person wrote since that topic's last tip (`tip_activity`, recorded from
+  sales-group messages while tips are on). No such topic: skip, check again an hour later.
 - When `adIntervalHours` is set, the job finds the newest `shownAt`. If that time plus the interval
   has passed (or no tip has ever gone out), it picks a random tip with `shown: false`.
 - When every tip is shown, the job sets all of them back to `shown: false` first. It marks the tip

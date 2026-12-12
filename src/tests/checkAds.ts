@@ -1,6 +1,7 @@
 import assert from "assert";
 import mongoose from "mongoose";
 import Ad from "../models/Ad";
+import TipActivity from "../models/TipActivity";
 import adRepository from "../repositories/adRepository";
 import { buildAdMessage, isDue, isQuiet, parseAdExport, parseAdText } from "../services/adsCore";
 
@@ -71,6 +72,10 @@ async function pure(): Promise<void> {
         assert.strictEqual(msg.is_rtl, undefined, "no Hebrew: left-to-right");
         const he = buildAdMessage({ question: "מהו Joule Creep?", answer: "Joule Creep הוא מצב" }, "bot", "badge", " · footer");
         assert.strictEqual(he.is_rtl, true, "a Hebrew tip is right-to-left even when a line opens in English");
+        // Android ignores is_rtl: the heading and every answer paragraph open with a right-to-left mark
+        const heBlocks = JSON.stringify(he.blocks);
+        assert.strictEqual(heBlocks.split("\u200F").length - 1, 3, "RLM on heading, paragraph, footer");
+        assert.ok(!json.includes("\u200F"), "no RLM in a tip without Hebrew");
     });
 }
 
@@ -101,6 +106,23 @@ async function db(): Promise<void> {
         assert.ok(await adRepository.deleteById(String(other._id)));
         assert.strictEqual(String((await adRepository.claimNext(later(1)))?._id), String(first._id));
     });
+    await check("claims only from the given topics; the round restarts only when nothing is left in it", async () => {
+        await Ad.deleteMany({});
+        await adRepository.create({ question: "G", answer: "a", topicId: null, createdBy: "check" }, now);
+        await adRepository.create({ question: "T", answer: "a", topicId: 73, createdBy: "check" }, now);
+        assert.deepStrictEqual((await adRepository.topicsInPlay()).sort(), [73, null].sort());
+        assert.strictEqual((await adRepository.claimNext(now, [73]))?.question, "T");
+        assert.strictEqual(await adRepository.claimNext(later(1), [73]), null, "G is still unshown: no early restart");
+        assert.deepStrictEqual(await adRepository.topicsInPlay(), [null]);
+        assert.deepStrictEqual(await adRepository.lastShownAt(73), now);
+        assert.strictEqual(await adRepository.lastShownAt(null), null);
+    });
+    await check("topic activity keeps the latest time", async () => {
+        await adRepository.noteActivity(-1, null, later(5));
+        await adRepository.noteActivity(-1, null, later(2));
+        assert.deepStrictEqual(await adRepository.activityAt(-1, null), later(5));
+        assert.strictEqual(await adRepository.activityAt(-1, 73), null);
+    });
     await check("no tips: nothing to claim", async () => {
         await Ad.deleteMany({});
         assert.strictEqual(await adRepository.claimNext(now), null);
@@ -114,6 +136,8 @@ async function main(): Promise<void> {
         await mongoose.connect(process.env.MONGO_URI);
         assert.ok(/test/i.test(mongoose.connection.name), `refusing to run on database "${mongoose.connection.name}"`);
         await Ad.init();
+        await TipActivity.init();
+        await TipActivity.deleteMany({});
         try { await db(); } finally { await mongoose.disconnect(); }
     } else {
         console.log("[SKIP] check-ads database part: set MONGO_URI to run it.");
