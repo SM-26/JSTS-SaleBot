@@ -63,6 +63,13 @@ const rules = "https://t.me/airsoft_yad2/54833/115880";
 assert.deepStrictEqual(parseConfigValue("rulesUrl", rules), { ok: true, value: rules });
 assert.deepStrictEqual(parseConfigValue("rulesUrl", ""), { ok: true, value: "" });
 assert.strictEqual(parseConfigValue("rulesUrl", "http://evil.example").ok, false);
+assert.deepStrictEqual(parseConfigValue("adIntervalHours", "0.25"), { ok: true, value: 0.25 });
+assert.deepStrictEqual(parseConfigValue("adIntervalHours", "null"), { ok: true, value: null });
+assert.strictEqual(parseConfigValue("adIntervalHours", "-1").ok, false);
+assert.deepStrictEqual(parseConfigValue("adQuietHours", "22:30-08:00"), { ok: true, value: "22:30-08:00" });
+assert.deepStrictEqual(parseConfigValue("adQuietHours", ""), { ok: true, value: "" });
+assert.strictEqual(parseConfigValue("adQuietHours", "25:00-08:00").ok, false);
+assert.strictEqual(parseConfigValue("adQuietHours", "22:30").ok, false);
 console.log("  [SUCCESS] market switches and the string kind validate.");
 
 // --- unknown key -----------------------------------------------------------

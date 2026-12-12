@@ -9,6 +9,7 @@ import Capture from "../models/Capture";
 import Member from "../models/Member";
 import Listing from "../models/Listing";
 import ShadowLog from "../models/ShadowLog";
+import Ad from "../models/Ad";
 import { TEST_CASES } from "./testCases";
 import { createHarness, idle, BOT_USERNAME } from "./harness";
 import { seedCapture } from "./fixtures";
@@ -81,7 +82,7 @@ async function run() {
         const commands = [
             "/start", "/myposts", "/alerts", "/help", "/lang", "/config", "/activeUsers", "/pending",
             "/clearpending", "/broadcast hello", "/broadcastUsers hello", "/promote 1", "/demote 1", "/verify 1", "/unverify 1",
-            "/auth", "/test", "/donate", "/cancel", "/stats", "/label", "/catchup",
+            "/auth", "/test", "/donate", "/cancel", "/stats", "/label", "/catchup", "/newTip", "/listTips",
             "/start@" + BOT_USERNAME, "/START",
         ];
         if (config.enableFaq !== false) commands.push("/faq");
@@ -109,6 +110,9 @@ async function run() {
             const datas = (sent.params.reply_markup as { inline_keyboard: { callback_data?: string }[][] }).inline_keyboard.flat().map((b) => b.callback_data);
             assert.deepStrictEqual(datas, ["faq_root"], "the text-version button");
             assert.strictEqual(await greetingOf("/start faq_2"), plainGreeting, "/start faq_2 answers the greeting");
+            // start=faq (a tip's badge) answers exactly as /faq does
+            const firstCall = async (text: string) => { await expectCalls(text, () => h.sendText(text, { userId })); const c = h.calls[0]; return JSON.stringify([c.method, c.params]); };
+            assert.strictEqual(await firstCall("/start faq"), await firstCall("/faq"), "/start faq opens the FAQ menu");
             const faqSetting = controller.config.enableFaq;
             controller.config.enableFaq = false;
             try {
@@ -612,6 +616,78 @@ async function run() {
             await Post.deleteMany({ userId: String(SELLER) });
         }
 
+
+        // Tips: /newTip (MOD, DM) -> pasted text -> topic -> Save; /listTips -> delete; the sweeper tick.
+        {
+            const t = (key: string) => localeService.t(config.lang, key);
+            const sent = () => h.calls.filter((c) => c.method === "sendMessage");
+            const toast = () => h.calls.find((c) => c.method === "answerCallbackQuery")?.params.text;
+            await Ad.deleteMany({});
+            const adMod = userId + 900; // its own MOD: the /stats block above removes modId
+            await User.create({ userId: String(adMod), firstName: "TipMod", authLevel: AuthLevel.MOD });
+
+            await expectCalls("/newTip as USER", () => h.sendText("/newTip", { userId }));
+            assert.strictEqual(lastText(), notAdminText, "/newTip denies a plain user");
+            await expectSilence("/newTip in a group", () => h.sendText("/newTip", { userId: adMod, chatId: -100123, chatType: "supergroup" }));
+
+            await expectCalls("/newTip as MOD", () => h.sendText("/newTip", { userId: adMod }));
+            assert.strictEqual(lastText(), t("adAskText"));
+            await expectCalls("one line", () => h.sendText("Only a question?", { userId: adMod }));
+            assert.strictEqual(lastText(), t("adBadText"), "a single line is refused");
+            await expectCalls("the pasted tip", () => h.sendText("[12/12/2026 21:16] Man With No Name: Q LiPo?\n18:1 (x): y\nmore", { userId: adMod }));
+            assert.strictEqual(lastText(), t("adPickTopic"));
+            const topics = (sent()[0].params.reply_markup as { inline_keyboard: { callback_data?: string }[][] }).inline_keyboard.flat().map((b) => b.callback_data);
+            assert.strictEqual(topics.at(-1), "ad_t_0", "General is offered last");
+
+            await expectCalls("pick General", () => h.pressButton("ad_t_0", { userId: adMod }));
+            const preview = h.calls.find((c) => c.method === "sendRichMessage")!;
+            assert.ok(JSON.stringify(preview.params).includes('"ad_s"'), "preview carries Save");
+            assert.strictEqual(await Ad.countDocuments(), 0, "nothing saved before Save");
+
+            await expectCalls("Save", () => h.pressButton("ad_s", { userId: adMod }));
+            assert.strictEqual(lastText(), t("adSaved"));
+            const saved = await Ad.findOne().lean();
+            assert.ok(saved && saved.question === "Q LiPo?" && saved.answer === "18:1 (x): y\nmore" && saved.topicId === null, "saved without the copy prefix, General");
+            await expectCalls("Save again", () => h.pressButton("ad_s", { userId: adMod }));
+            assert.strictEqual(toast(), t("staleButton"), "a second Save is stale");
+            assert.strictEqual(await Ad.countDocuments(), 1, "still one tip");
+
+            await expectCalls("/newTip then /cancel", () => h.sendText("/newTip", { userId: adMod }));
+            await expectCalls("/cancel", () => h.sendText("/cancel", { userId: adMod }));
+            assert.strictEqual(lastText(), t("adCancelled"));
+
+            // the sweeper tick: silent, in General, once per interval, never in the quiet hours
+            const saveConfig = { ...controller.config };
+            try {
+                Object.assign(controller.config, { adIntervalHours: 1, adQuietHours: "22:30-08:00" });
+                const open = new Date("2026-12-12T10:00:00Z"); // 12:00 Israel
+                h.calls.length = 0;
+                await controller.ads.tick(new Date("2026-12-12T21:00:00Z")); // 23:00 Israel
+                assert.ok(!h.calls.some((c) => c.method === "sendRichMessage"), "quiet hours: nothing");
+                await controller.ads.tick(open);
+                const posts = h.calls.filter((c) => c.method === "sendRichMessage");
+                assert.strictEqual(posts.length, 1, "one tip");
+                assert.strictEqual(String(posts[0].params.disable_notification), "true", "silent");
+                assert.strictEqual(String(posts[0].params.chat_id), String(config.approvedGroupId));
+                assert.ok(!("message_thread_id" in posts[0].params), "General: no topic id");
+                h.calls.length = 0;
+                await controller.ads.tick(new Date(open.getTime() + 60_000));
+                assert.ok(!h.calls.some((c) => c.method === "sendRichMessage"), "not due a minute later");
+            } finally {
+                Object.assign(controller.config, saveConfig);
+                for (const k of ["adIntervalHours", "adQuietHours"] as const) if (!(k in saveConfig)) delete controller.config[k];
+            }
+
+            await expectCalls("/listTips", () => h.sendText("/listTips", { userId: adMod }));
+            const del = (sent()[0].params.reply_markup as { inline_keyboard: { callback_data?: string }[][] }).inline_keyboard.flat()[0].callback_data!;
+            assert.strictEqual(del, `ad_d_${saved!._id}`);
+            await expectCalls("delete", () => h.pressButton(del, { userId: adMod }));
+            assert.strictEqual(toast(), t("adDeleted"));
+            assert.strictEqual(await Ad.countDocuments(), 0);
+            await expectCalls("/listTips empty", () => h.sendText("/listTips", { userId: adMod }));
+            assert.strictEqual(lastText(), t("adListEmpty"));
+            await User.deleteOne({ userId: String(adMod) });
+        }
 
         // slice 3: /stalecheck (ADMIN, DM) -> dry run -> confirm
         {

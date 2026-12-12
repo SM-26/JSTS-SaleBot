@@ -66,6 +66,12 @@ const GOLDEN: Array<[string, { action: string; arg: string } | null]> = [
     ["lc_", { action: "lifecycle", arg: "" }],
     ["sc_go", { action: "stalecheck", arg: "go" }],
     ["sc_no", { action: "stalecheck", arg: "no" }],
+    // Tips (/newTip, /listTips): topic pick (0 = General), save, cancel, delete.
+    ["ad_t_0", { action: "ads", arg: "t_0" }],
+    ["ad_t_73", { action: "ads", arg: "t_73" }],
+    ["ad_s", { action: "ads", arg: "s" }],
+    ["ad_x", { action: "ads", arg: "x" }],
+    [`ad_d_${ID}`, { action: "ads", arg: `d_${ID}` }],
     ["lcx_", null],
     // Unknown or ephemeral (handled by temporary listeners): must not route.
     ["confirm_123", null],
@@ -115,6 +121,7 @@ const PAYLOADS: Array<[string, { kind: string; id: string } | null]> = [
     [`k_${ID}`, { kind: "k", id: ID }],
     ["k_", null], ["k_xyz", null],
     ["faq_1", { kind: "faq", id: "1" }], ["faq_2", null], ["faq_", null],
+    ["faq", { kind: "faq", id: "" }], // a tip's badge: the FAQ menu
     [`s_${ID}`, { kind: "s", id: ID }],
     ["s_", null], ["s_xyz", null],
     [`f_${ID}`, { kind: "f", id: ID }],
@@ -128,6 +135,7 @@ assert.strictEqual(deepLink("JSTS_testing_bot", `c_${ID}`), `https://t.me/JSTS_t
 assert.strictEqual(deepLink("JSTS_testing_bot", `k_${ID}`), `https://t.me/JSTS_testing_bot?start=k_${ID}`);
 assert.strictEqual(groupMessageLink({ id: -1002445943058 }, 9), "https://t.me/c/2445943058/9");
 assert.strictEqual(groupMessageLink({ id: -1001, username: "airsoft_yad2" }, 5), "https://t.me/airsoft_yad2/5");
+assert.ok(Buffer.byteLength(`ad_d_${ID}`) <= 64 && Buffer.byteLength("ad_t_2147483647") <= 64, "ad_ callbacks fit in 64 bytes");
 console.log("  [SUCCESS] start payloads and links.");
 
 // --- wizard field-edit buttons (quickListing) ---------------------------------------

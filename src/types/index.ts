@@ -41,6 +41,11 @@ export interface BotConfig {
     tierLayouts?: boolean;
     topSellerPercent?: number;
     topSellerMinEnded?: number;
+    // Recurring tips: topics offered by /newTip (id -> button label; config.json only), hours between tips
+    // (null or <= 0 = off) and Israel-time quiet hours "HH:MM-HH:MM" ("" = none).
+    adTopics?: Record<string, string>;
+    adIntervalHours?: number | null;
+    adQuietHours?: string;
 }
 
 export interface LocaleStrings {
@@ -195,6 +200,8 @@ export interface UserSession {
     // A seller who pressed Lower price: the post, the force-reply prompt (and the /myposts card to refresh) and when.
     pendingPriceCut?: { postId: string; promptId: number; cardId?: number; at: number };
     pendingStalecheck?: { sellerIds: string[]; at: number; promptMessageId?: number };
+    // A moderator's /newTip: pasted text, then topic, then Save; ignored after an hour.
+    pendingAd?: { step: "text" | "topic" | "confirm"; question?: string; answer?: string; topicId?: number | null; at: number };
 }
 
 export interface Post {

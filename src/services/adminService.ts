@@ -64,7 +64,7 @@ export class AdminService {
 
     private async showConfig(chatId: number, locale: string): Promise<void> {
         const lines = Object.entries(this.config).map(
-            ([key, value]) => `<b>${key}</b>: <code>${value}</code>`
+            ([key, value]) => `<b>${key}</b>: <code>${value !== null && typeof value === "object" ? JSON.stringify(value) : value}</code>`
         );
         // Keys an older config.json predates are still settable, so show them.
         for (const key of Object.keys(CONFIG_SCHEMA)) {

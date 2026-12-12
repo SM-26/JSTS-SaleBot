@@ -28,6 +28,8 @@ Commands are case-insensitive, and `/name@ourbot` also works. All of them work o
 | `/verify` | `/verify <user>` sets the ✅ verified mark. |
 | `/unverify` | `/unverify <user>` clears it. |
 | `/stats` | Classifier numbers: tiers, merges, label precision, and notes sent and added once notes are on. |
+| `/newTip` | Add a recurring tip: paste it (first line the question, the rest the answer), pick a topic, check the preview, Save. A pasted Telegram copy keeps working: its `[date] Name:` prefix is dropped. See [Rollout](Rollout.md#tips-adintervalhours). |
+| `/listTips` | The saved tips, with 🗑 to delete one. Tips can't be edited: delete and add again. |
 
 ## Admins
 

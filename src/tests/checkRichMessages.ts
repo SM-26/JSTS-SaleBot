@@ -102,7 +102,7 @@ function goldenHelp(t: (key: string) => string, authLevel: AuthLevel, config: { 
         blocks.push(
             { type: "divider" },
             heading("helpModSection", 3),
-            { type: "list", items: ["helpPending", "helpClearPending", "helpAuth", "helpStats", "helpVerify", "helpUnverify"].map(cmd) },
+            { type: "list", items: ["helpPending", "helpClearPending", "helpAuth", "helpStats", "helpVerify", "helpUnverify", "helpNewTip", "helpListTips"].map(cmd) },
         );
     }
 

@@ -38,6 +38,7 @@ What each switch sends, and in which order to turn them on, is in [Rollout](Roll
 | `buyerMatches` | enum | `off` | `off`, `shadow` (log what a "wanted" message would match) or `on` (also send buyer notes and alerts). `config.json.example` ships `shadow` |
 | `quickListing` | boolean | `false` | A captioned photo, video or album in DM starts a draft. Adds field-edit buttons and the Beit Dagan toggle to previews, and handles `/start sell` |
 | `nudges` | boolean | `false` | Send the 7-day bump nudge. Expiry at 30 days runs regardless |
+| `adIntervalHours` | number or null | `null` | Hours between recurring tips, fractions allowed (`0.25` = every 15 minutes). `null` or `0` = no tips. See [Rollout](Rollout.md#tips-adintervalhours) |
 | `tierLayouts` | boolean | `false` | Post layouts by seller tier. Off, every post uses the regular layout |
 | `topSellerPercent` | number | `60` | Top seller: minimum percent of ended listings sold |
 | `topSellerMinEnded` | number | `3` | Top seller: minimum ended listings |
@@ -53,3 +54,12 @@ Accepted by `/config`, but nothing reads them.
 | `faqAllowInGroups` | boolean |
 | `faqMaxButtonsPerRow` | number |
 | `faqMaxDepth` | number or null |
+
+## Tips
+
+The tips themselves are added with `/newTip` ([Commands](Commands.md)).
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `adTopics` | object | `{}` | The topics `/newTip` offers as buttons: `{ "<topicId>": "<button label>" }`. General is always offered. Edit `config.json` and restart; `/config` takes single values only |
+| `adQuietHours` | string | `""` | `HH:MM-HH:MM` in Israel time, may cross midnight. No tip is sent inside it; one that comes due waits for its end. Empty = none. `config.json.example` ships `22:30-08:00` |

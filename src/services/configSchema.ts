@@ -39,6 +39,8 @@ export const CONFIG_SCHEMA: Record<string, ConfigFieldSpec> = {
     tierLayouts: { kind: "boolean" },
     topSellerPercent: { kind: "number", min: 0 },
     topSellerMinEnded: { kind: "number", min: 1 },
+    adIntervalHours: { kind: "number", nullable: true, min: 0 },
+    adQuietHours: { kind: "string", pattern: /^(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$/, allowEmpty: true },
 
     // ponytail: these three live in config.json but nothing reads them yet;
     // typed here so /config still validates rather than accepting anything.

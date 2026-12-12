@@ -113,7 +113,7 @@ export function buildHelpMessage(
         message
             .divider()
             .heading(heading("helpModSection"), 3)
-            .list(items(["helpPending", "helpClearPending", "helpAuth", "helpStats", "helpVerify", "helpUnverify"]));
+            .list(items(["helpPending", "helpClearPending", "helpAuth", "helpStats", "helpVerify", "helpUnverify", "helpNewTip", "helpListTips"]));
     }
 
     if (authLevel >= AuthLevel.ADMIN) {

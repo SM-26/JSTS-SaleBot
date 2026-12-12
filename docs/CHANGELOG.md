@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 
 ## Version History
+Unreleased - Recurring tips.
+  - Notes:
+    - Off until an admin sets `adIntervalHours` (`config.json.example` ships `null`). Nothing reaches members before that.
+    - Data change (additive): a new `ads` collection (question, answer, topic, round flag). Rollback: the collection is ignored.
+    - New start payload `faq` (a tip's badge opens the FAQ menu), pinned next to `faq_1`. New callbacks `ad_t_`, `ad_s`, `ad_x`, `ad_d_`. Under an older version the badge gives the plain `/start` greeting.
+  - Added:
+    - **`/newTip` and `/listTips`** (moderators and up, in a private chat): add a tip in one paste, pick a topic from `adTopics`, preview, Save; list and delete. See [Commands](Commands.md).
+    - **Rotation:** one tip every `adIntervalHours`, silent, outside `adQuietHours` (default `22:30-08:00`, Israel time), shuffled with no repeat before the round is used up. See [Rollout](Rollout.md#tips-adintervalhours).
+    - **`pnpm run import-ads`** loads tips from a pasted Telegram copy.
 3.5.0 - Buyer matching precision (measured on an offline replay of the group, 80 labelled wanted posts), and the fixes from the Hebrew walkthrough on the test bot.
   - Notes:
     - Rollback: `BOT_TAG=3.4.1`. Every data change below is additive, so 3.4.1 runs on the same database and ignores the new fields. Links added in 3.5.0 (`f_`, `myposts`, `draft_loc_meetup_`) then get a plain `/start` greeting or the stale-button answer.

@@ -44,6 +44,7 @@ import { routeCallback, CallbackAction } from "./callbackRoutes";
 import { command, parseCommand, ParsedCommand } from "./commands";
 import { ensureUserMiddleware, sessionKey, staleButtonCatchAll } from "./middleware";
 import { TEST_CASES } from "../tests/testCases"; // Comment out to disable tests
+import { AdsService } from "../services/adsService";
 
 const configPath = path.join(__dirname, "../../config.json");
 const config: BotConfig = JSON.parse(fs.readFileSync(configPath, "utf-8"));
@@ -64,6 +65,7 @@ export class BotController {
     private moderationService: ModerationService;
     private publishService: PublishService;
     private botUsername = "";
+    readonly ads: AdsService;
     private userService: UserService;
     private myPostsService: MyPostsService;
     private adminService: AdminService;
@@ -108,6 +110,7 @@ export class BotController {
         this.pendingService = new PendingService(api, this.config, this.postService);
         this.paymentService = new PaymentService(api, this.config);
         this.faqService = new FaqService(api, this.config);
+        this.ads = new AdsService(api, this.config, () => this.botUsername);
         this.broadcastUsersService = new BroadcastUsersService(api);
         this.captureService = new CaptureService(this.config);
         this.shadowAdminService = new ShadowAdminService(api, this.config);
@@ -162,7 +165,11 @@ export class BotController {
         const payload = parseStartPayload(args);
         if (payload?.kind === "c") { await this.wizardService.startFromCapture(msg, payload.id); return; }
         if (payload?.kind === "f") { await this.wizardService.startFromRejected(msg, payload.id); return; }
-        if (payload?.kind === "faq" && this.config.enableFaq !== false) { await this.faqService.showNode(msg, payload.id); return; }
+        if (payload?.kind === "faq" && this.config.enableFaq !== false) {
+            // "faq" (a tip's badge) opens the menu itself, as /faq does; faq_1 opens that node
+            await (payload.id ? this.faqService.showNode(msg, payload.id) : this.faqService.handleFaq(msg));
+            return;
+        }
         if (payload?.kind === "l") { await this.myPostsService.showListingCard(msg, payload.id); return; }
         if (payload?.kind === "k" && await this.catchupService.handleStart(msg, payload.id, new Date())) return;
         if (payload?.kind === "s" && this.config.buyerMatches === "on") {
@@ -428,6 +435,11 @@ export class BotController {
             return;
         }
 
+        if (route.action === "ads") {
+            await this.ads.handleCallback(query, route.arg, this.session.find(ctx)?.data);
+            return;
+        }
+
         if (route.action === "label") {
             await this.shadowAdminService.handleLabelCallback(query, route.arg);
             return;
@@ -488,7 +500,7 @@ export class BotController {
     }
 
     lifecycleJobs(): SweeperJob[] {
-        return this.lifecycle.jobs();
+        return [...this.lifecycle.jobs(), { name: "ads", everyMs: 60_000, run: () => this.ads.tick(new Date()) }];
     }
 
     registerRoutes(bot: Bot, botUsername: string): void {
@@ -595,6 +607,11 @@ export class BotController {
         bot.use(cmd("cancel", async (msg, _args, ctx) => {
             if (isPrivate(msg)) {
                 if (await this.myPostsService.cancelPriceCut(msg, ctx.getSession<UserSession>().data)) return;
+                if (this.ads.cancel(ctx.getSession<UserSession>().data)) {
+                    const locale = localeService.resolveUserLocale(await userRepository.findByUserId(String(msg.from!.id)));
+                    await this.api.sendMessage({ chat_id: msg.chat.id, text: localeService.t(locale, "adCancelled") });
+                    return;
+                }
                 return this.wizardService.cancel(msg);
             }
             const forgotten = await this.moderationService.forgetPendingRejects(ctx);
@@ -684,6 +701,14 @@ export class BotController {
             }
             return this.staleCheck.handleCommand(ctx, msg, args);
         }));
+        bot.use(cmd("newtip", (msg, _args, ctx) => {
+            if (!isPrivate(msg)) return;
+            return this.ads.handleNewTip(msg, ctx.getSession<UserSession>().data);
+        }));
+        bot.use(cmd("listtips", (msg) => {
+            if (!isPrivate(msg)) return;
+            return this.ads.handleListTips(msg);
+        }));
         bot.use(cmd("stats", async (msg) => {
             if (!isPrivate(msg)) return;
             if (!await this.userService.hasAuthLevel(String(msg.from!.id), AuthLevel.MOD)) {
@@ -750,6 +775,7 @@ export class BotController {
             const msg = ctx.message;
             if (msg && isPrivate(msg) && await this.myPostsService.handlePriceReply(msg, this.session.find(ctx)?.data)) return;
             if (msg && isPrivate(msg) && await this.savedSearches.handleFixReply(msg, this.session.find(ctx)?.data)) return;
+            if (msg && isPrivate(msg) && await this.ads.handleText(msg, this.session.find(ctx)?.data)) return;
             return next();
         });
         bot.use(async (ctx, next) => {
