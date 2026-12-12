@@ -53,6 +53,19 @@ Off, the wizard behaves as before. Blocked words and moderation apply the same e
 
 Nothing goes to a member unless `nudges` is on or an admin confirmed `/stalecheck`.
 
+## Tips: `adIntervalHours`
+
+Moderators keep a pool of recurring tips (`/newTip`, `/listTips`, see [Commands](Commands.md)). With `adIntervalHours` set, the bot posts one tip every that many hours (fractions allowed), in its topic of the sales group:
+
+- **Order:** random, and every tip goes out once before any repeats. A new tip joins the current round.
+- **Silent:** sent without a notification. It still counts as unread.
+- **Quiet hours:** nothing goes out inside `adQuietHours` (Israel time). A tip that comes due then goes out when they end, and the next interval counts from there.
+- **Only after people talk:** a tip goes only to a topic where a person (not a bot) wrote since that topic's last tip; a topic that never had a tip always qualifies. When no topic qualifies, the tip is skipped and the bot checks again an hour later. Writing is recorded only while `adIntervalHours` is on, so right after switching tips on, a topic that already had tips waits for its next message.
+- **Look:** a red "💡 טיפ קבוע" badge that opens the FAQ menu in the bot (`start=faq`), the question as a heading, the answer in a quote, and `#טיפ` at the bottom.
+- **Off switch:** `/config adIntervalHours null`. Tips already posted stay.
+
+To load many tips at once from a pasted Telegram copy (`[date time] Name: question`, then the answer lines), run `pnpm run import-ads -- <file> <topicId>` with `MONGO_URI` set. Topic `1` is General. It refuses a non-test `BOT_TOKEN` unless `--prod` is given, and skips questions already saved.
+
 ## Seller tiers: `tierLayouts`
 
 Off, every post uses the regular layout. `/test` samples still show the others.

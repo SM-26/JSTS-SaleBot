@@ -13,6 +13,7 @@
     "check-classifier": "ts-node src/tests/checkClassifier.ts",
     "check-catchup": "ts-node src/tests/checkCatchup.ts",
     "catchup": "ts-node scripts/catchup.ts",
+    "import-ads": "ts-node scripts/importAds.ts",
     "check-claim": "ts-node src/tests/checkModerationClaim.ts",
     "check-polling": "ts-node src/tests/checkPollingErrors.ts",
     "check-callbacks": "ts-node src/tests/checkCallbackData.ts",
@@ -27,6 +28,7 @@
     "check-rich": "ts-node src/tests/checkRichMessages.ts",
     "check-tiers": "ts-node src/tests/checkTiers.ts",
     "check-docs": "ts-node src/tests/checkDocs.ts",
+    "check-ads": "ts-node src/tests/checkAds.ts",
     "lint": "eslint .",
     "test": "ts-node src/tests/runAll.ts"
   },

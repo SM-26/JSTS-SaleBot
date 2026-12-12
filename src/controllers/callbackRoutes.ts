@@ -2,7 +2,7 @@
 // these prefixes and formats must never change (see src/tests/checkCallbackData.ts).
 export type CallbackAction =
     | "test" | "faq" | "approve" | "reject" | "clearRejected" | "clearSold"
-    | "sold" | "bump" | "lowerPrice" | "lang" | "donate" | "label" | "takeDown" | "takeDownDelete" | "rejectReason" | "capture" | "listing" | "lifecycle" | "stalecheck" | "alerts" | "catchup";
+    | "sold" | "bump" | "lowerPrice" | "lang" | "donate" | "label" | "takeDown" | "takeDownDelete" | "rejectReason" | "capture" | "listing" | "lifecycle" | "stalecheck" | "alerts" | "catchup" | "ads";
 
 export function routeCallback(data: string): { action: CallbackAction; arg: string } | null {
     if (data.startsWith("test_")) return { action: "test", arg: data.slice("test_".length) };
@@ -26,5 +26,6 @@ export function routeCallback(data: string): { action: CallbackAction; arg: stri
     if (data.startsWith("lc_")) return { action: "lifecycle", arg: data.slice("lc_".length) };
     if (data.startsWith("sc_")) return { action: "stalecheck", arg: data.slice("sc_".length) };
     if (data.startsWith("ck_")) return { action: "catchup", arg: data.slice("ck_".length) };
+    if (data.startsWith("ad_")) return { action: "ads", arg: data.slice("ad_".length) };
     return null;
 }

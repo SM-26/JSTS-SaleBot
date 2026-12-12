@@ -22,5 +22,8 @@
     "tierLayouts": false,
     "topSellerPercent": 60,
     "topSellerMinEnded": 3,
-    "rulesUrl": ""
+    "rulesUrl": "",
+    "adTopics": {},
+    "adIntervalHours": null,
+    "adQuietHours": "22:30-08:00"
 }

@@ -9,7 +9,7 @@ import * as os from "os";
 // checkRoutes is the one script that writes config.json (the /config command persists it, and the script
 // restores the file at the end) while every other script reads that file at import. It therefore runs alone,
 // after the others have finished.
-const PARALLEL = ["flows", "buyer", "market", "tiers", "rich", "callbacks", "store", "claim", "locals", "config", "classifier", "catchup", "polling", "cards", "platform", "docs"];
+const PARALLEL = ["flows", "buyer", "market", "tiers", "rich", "callbacks", "store", "claim", "locals", "config", "classifier", "catchup", "polling", "cards", "platform", "docs", "ads"];
 const ALONE = ["routes"];
 
 /** The URI with its database name replaced by "<db>_<suffix>" (query string kept). */
