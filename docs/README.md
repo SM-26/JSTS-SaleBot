@@ -4,7 +4,7 @@
 
 JSTS Sale Bot (say "Just Sale Bot") is a Telegram marketplace bot. Members create sale posts in a private chat with the bot. New sellers' posts go through a moderation group first; trusted sellers publish at once and are reviewed afterwards.
 
-It is built with TypeScript, [node-telegram-bot-api](https://github.com/yagop/node-telegram-bot-api) 2.4.0 (Bot API 10.4) and MongoDB, and is a JS version of [GoSaleBot](https://github.com/SM-26/GoSaleBot/).
+It is built with TypeScript, [node-telegram-bot-api](https://github.com/yagop/node-telegram-bot-api) 2.5.0 (Bot API 10.5) and MongoDB, and is a JS version of [GoSaleBot](https://github.com/SM-26/GoSaleBot/).
 
 > ⚠️ Posts are Telegram Rich Messages, which Telegram X shows as "Unsupported message". Use an official Telegram app.
 
@@ -35,7 +35,7 @@ Without Docker, the production stack and the test stack are in [Running](https:/
 | For | Pages |
 | :--- | :--- |
 | Sellers and buyers (Hebrew) | [Selling](https://github.com/SM-26/JSTS-SaleBot/wiki/Selling), [Buying](https://github.com/SM-26/JSTS-SaleBot/wiki/Buying) |
-| Moderators and admins | [Moderating](https://github.com/SM-26/JSTS-SaleBot/wiki/Moderating), [Commands](https://github.com/SM-26/JSTS-SaleBot/wiki/Commands), [Config](https://github.com/SM-26/JSTS-SaleBot/wiki/Config), [Rollout](https://github.com/SM-26/JSTS-SaleBot/wiki/Rollout), [Catch-up](https://github.com/SM-26/JSTS-SaleBot/wiki/Catch-up) |
+| Moderators and admins | [Moderating](https://github.com/SM-26/JSTS-SaleBot/wiki/Moderating), [Commands](https://github.com/SM-26/JSTS-SaleBot/wiki/Commands), [Config](https://github.com/SM-26/JSTS-SaleBot/wiki/Config), [Rollout](https://github.com/SM-26/JSTS-SaleBot/wiki/Rollout), [Catch-up](https://github.com/SM-26/JSTS-SaleBot/wiki/Catch-up), [Tips](https://github.com/SM-26/JSTS-SaleBot/wiki/Tips) |
 | Whoever runs the bot | [Running](https://github.com/SM-26/JSTS-SaleBot/wiki/Running), [Backup](https://github.com/SM-26/JSTS-SaleBot/wiki/BACKUP) |
 | Developers | [Architecture](https://github.com/SM-26/JSTS-SaleBot/wiki/Architecture), [Testing](https://github.com/SM-26/JSTS-SaleBot/wiki/Testing), [Localization](https://github.com/SM-26/JSTS-SaleBot/wiki/Localization), [Version](https://github.com/SM-26/JSTS-SaleBot/wiki/VERSION), [Changelog](https://github.com/SM-26/JSTS-SaleBot/wiki/CHANGELOG) |
 
