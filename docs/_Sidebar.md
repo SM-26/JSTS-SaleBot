@@ -10,6 +10,7 @@
 - [Config](Config.md)
 - [Rollout](Rollout.md)
 - [Catch-up](Catch-up.md)
+- [Tips](Tips.md)
 
 **Running the bot**
 - [Running](Running.md)

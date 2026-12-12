@@ -30,7 +30,7 @@
 | [Running](docs/Running.md) | `.env`, compose stacks, deploy, blocked words |
 | [Testing](docs/Testing.md) | Every `check-*` script, `MONGO_URI` setup |
 | [Localization](docs/Localization.md) | Locale files, FAQ |
-| [Moderating](docs/Moderating.md), [Selling](docs/Selling.md), [Buying](docs/Buying.md), [Catch-up](docs/Catch-up.md), [Backup](docs/BACKUP.md) | What moderators, members and the owner do |
+| [Moderating](docs/Moderating.md), [Selling](docs/Selling.md), [Buying](docs/Buying.md), [Catch-up](docs/Catch-up.md), [Tips](docs/Tips.md), [Backup](docs/BACKUP.md) | What moderators, members and the owner do |
 
 `design/` holds the market redesign's spec and plans. It's a record of why, not a guide, and stays out of the wiki: don't put working documents under `docs/`, since everything tracked there is published.
 
@@ -72,7 +72,7 @@ Before opening a PR: `pnpm run lint`, `pnpm run build`, `pnpm test`. Never run t
 - **Don't keep per-user flow state in memory** (a `Map`, a module variable, a temporary listener): it is lost on restart.
 - **Don't mutate `config.json` directly at runtime from code** — use `adminService` to handle `/config` updates.
 - **An approved bot post ends only by Sold, expiry or take-down.** Never add a seller-facing way to remove one: `lc_x_` is refused on a `bot` listing and is not on its keyboards. Expiry changes the listing only; the post stays `approved`.
-- **Don't message members unprompted without a switch.** Each proactive message has its gate: capture notes need `captureMode: optin`, buyer notes and alerts need `buyerMatches: on`, nudges need `nudges`, stale-check DMs need an admin's confirmed `/stalecheck`, and catch-up offers need `/catchup send` under `optin`. See [Rollout](docs/Rollout.md).
+- **Don't message members unprompted without a switch.** Each proactive message has its gate: capture notes need `captureMode: optin`, buyer notes and alerts need `buyerMatches: on`, nudges need `nudges`, stale-check DMs need an admin's confirmed `/stalecheck`, catch-up offers need `/catchup send` under `optin`, and recurring tips need `adIntervalHours`. See [Rollout](docs/Rollout.md).
 - **Always name `allowedUpdates` in `run()`** (`src/bot.ts`), and add a type there when you add a handler for it. Without the list, Telegram reuses the last one set for that token; that once dropped every button press on the test bot.
 
 ### Adding a New Command

@@ -55,7 +55,7 @@ Nothing goes to a member unless `nudges` is on or an admin confirmed `/stalechec
 
 ## Tips: `adIntervalHours`
 
-Moderators keep a pool of recurring tips (`/newTip`, `/listTips`, see [Commands](Commands.md)). With `adIntervalHours` set, the bot posts one tip every that many hours (fractions allowed), in its topic of the sales group:
+Moderators keep a pool of recurring tips (`/newTip`, `/listTips`; how-to in [Tips](Tips.md)). With `adIntervalHours` set, the bot posts one tip every that many hours (fractions allowed), in its topic of the sales group:
 
 - **Order:** random, and every tip goes out once before any repeats. A new tip joins the current round.
 - **Silent:** sent without a notification. It still counts as unread.

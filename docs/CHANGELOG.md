@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 
 ## Version History
-Unreleased - Dev tooling only, nothing changes in the bot.
+Unreleased - Docs and dev tooling only, nothing changes in the bot.
+  - Docs:
+    - New [Tips](Tips.md) page: adding, listing and deleting tips, and switching them on.
   - Dependencies:
     - `minimatch` override raised to `^11.0.8` (dev only, through ESLint and nodemon): fixes Dependabot alerts 23 (slow wildcard patterns) and 25 (`escape()`).
 3.6.0 - Recurring tips.
