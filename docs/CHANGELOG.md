@@ -4,8 +4,9 @@ All notable changes to this project will be documented in this file.
 
 
 ## Version History
-Unreleased - Recurring tips.
+3.6.0 - Recurring tips.
   - Notes:
+    - Rollback: `BOT_TAG=3.5.0`. The data changes are additive, so 3.5.0 runs on the same database and ignores them.
     - Off until an admin sets `adIntervalHours` (`config.json.example` ships `null`). Nothing reaches members before that.
     - Data change (additive): new collections `ads` (question, answer, topic, round flag) and `tip_activity` (last time a person wrote in each sales-group topic; written only while tips are on). Rollback: both are ignored.
     - New start payload `faq` (a tip's badge opens the FAQ menu), pinned next to `faq_1`. New callbacks `ad_t_`, `ad_s`, `ad_x`, `ad_d_`. Under an older version the badge gives the plain `/start` greeting.
